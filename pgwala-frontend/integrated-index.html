@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGwala - Integrated PG Accommodation Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #3b82f6;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .search-card {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .phase-badge {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+        }
+        
+        .nav-link:hover {
+            color: var(--primary);
+        }
+        
+        .result-card {
+            transition: all 0.2s ease;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-building text-2xl text-blue-600 mr-2"></i>
+                        <span class="text-2xl font-bold text-gray-900">PGwala</span>
+                    </div>
+                    <div class="hidden md:ml-10 md:flex md:space-x-8">
+                        <a href="#home" class="nav-link text-gray-700 hover:text-blue-600 font-medium">Home</a>
+                        <a href="#search" class="nav-link text-gray-700 hover:text-blue-600 font-medium">Search PGs</a>
+                        <a href="#features" class="nav-link text-gray-700 hover:text-blue-600 font-medium">Features</a>
+                        <a href="#phases" class="nav-link text-gray-700 hover:text-blue-600 font-medium">Phases</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="auth-section">
+                        <button onclick="showAuthModal('login')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-medium">
+                            Login
+                        </button>
+                        <button onclick="showAuthModal('signup')" class="ml-2 border border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition font-medium">
+                            Sign Up
+                        </button>
+                    </div>
+                    <div id="user-section" class="hidden flex items-center space-x-3">
+                        <span id="user-name" class="text-gray-700 font-medium"></span>
+                        <button onclick="logout()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="phase-badge inline-flex items-center px-4 py-2 rounded-full text-sm font-medium mb-6">
+                <i class="fas fa-rocket mr-2"></i>
+                Integrated Platform - All Phases Combined
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold mb-6">Find Your Perfect PG</h1>
+            <p class="text-xl md:text-2xl mb-10 max-w-3xl mx-auto opacity-90">
+                India's most advanced PG accommodation platform combining smart search, 
+                verified profiles, and seamless booking experience
+            </p>
+            
+            <!-- Integrated Search -->
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl p-6 search-card">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Location</label>
+                        <div class="relative">
+                            <input type="text" id="location" placeholder="Enter location" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <i class="fas fa-map-marker-alt absolute right-3 top-3.5 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Max Price (₹)</label>
+                        <input type="number" id="maxPrice" placeholder="5000" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Min Rating</label>
+                        <select id="minRating" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Any Rating</option>
+                            <option value="3">3+ Stars</option>
+                            <option value="4">4+ Stars</option>
+                            <option value="4.5">4.5+ Stars</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="searchPGs()" 
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition flex items-center justify-center">
+                            <i class="fas fa-search mr-2"></i>
+                            <span id="search-text">Search PGs</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-4">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="vegOnly" class="mr-2">
+                        <span class="text-gray-700">Veg Food Only</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="femaleOnly" class="mr-2">
+                        <span class="text-gray-700">Female Only</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="maleOnly" class="mr-2">
+                        <span class="text-gray-700">Male Only</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Powerful Features</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Everything you need to find, verify, and book the perfect PG accommodation
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="feature-card bg-white rounded-xl p-8 border">
+                    <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-search text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Smart Search</h3>
+                    <p class="text-gray-600 mb-4">
+                        Advanced filtering by location, price, amenities, food preferences, and more. 
+                        AI-powered recommendations for the best matches.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Location</span>
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Price</span>
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Amenities</span>
+                    </div>
+                </div>
+                
+                <div class="feature-card bg-white rounded-xl p-8 border">
+                    <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-user-check text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Verified Profiles</h3>
+                    <p class="text-gray-600 mb-4">
+                        Secure authentication, profile verification, and tenant/owner management. 
+                        Build trust through verified community reviews.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">OTP Auth</span>
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Profiles</span>
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Reviews</span>
+                    </div>
+                </div>
+                
+                <div class="feature-card bg-white rounded-xl p-8 border">
+                    <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-star text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Trust & Safety</h3>
+                    <p class="text-gray-600 mb-4">
+                        Verified listings, safety ratings, emergency contacts, and 24/7 support. 
+                        Your peace of mind is our priority.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">Verified</span>
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">Safety</span>
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">24/7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phases Integration -->
+    <section id="phases" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Development Phases</h2>
+                <p class="text-xl text-gray-600">Explore each phase of our platform development</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl p-8 border shadow-sm hover:shadow-md transition">
+                    <div class="phase-badge w-12 h-12 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-white font-bold">1</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Phase 1: Basic Setup</h3>
+                    <p class="text-gray-600 mb-4">Foundational search functionality with basic filtering</p>
+                    <a href="/phase1" class="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
+                        Explore Phase 1 <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <div class="bg-white rounded-xl p-8 border shadow-sm hover:shadow-md transition">
+                    <div class="phase-badge w-12 h-12 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-white font-bold">2</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Phase 2: Enhanced Search</h3>
+                    <p class="text-gray-600 mb-4">Advanced filtering, pagination, and sorting capabilities</p>
+                    <a href="/phase2" class="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
+                        Explore Phase 2 <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <div class="bg-white rounded-xl p-8 border shadow-sm hover:shadow-md transition">
+                    <div class="phase-badge w-12 h-12 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-white font-bold">3</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Phase 3: Profiles</h3>
+                    <p class="text-gray-600 mb-4">User authentication, profile management, and accounts</p>
+                    <a href="/phase3" class="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center">
+                        Explore Phase 3 <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Results -->
+    <section id="search" class="py-16 bg-gray-50 min-h-screen" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Search Results</h2>
+                <button onclick="resetSearch()" class="text-blue-600 hover:text-blue-800">
+                    <i class="fas fa-times mr-2"></i>New Search
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Filters</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
+                                <select id="sortBy" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option value="rating">Rating (High to Low)</option>
+                                    <option value="price-low">Price (Low to High)</option>
+                                    <option value="price-high">Price (High to Low)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amenities</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="wifi" class="amenity-filter mr-2">
+                                        <span>Wi-Fi</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="ac" class="amenity-filter mr-2">
+                                        <span>AC</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" value="laundry" class="amenity-filter mr-2">
+                                        <span>Laundry</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div class="lg:col-span-3">
+                    <div id="results-container">
+                        <div id="loading" class="text-center py-12" style="display: none;">
+                            <div class="loader mb-4"></div>
+                            <p class="text-gray-600">Searching for perfect PGs...</p>
+                        </div>
+                        <div id="results" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Results will be populated here -->
+                        </div>
+                        <div id="no-results" class="text-center py-12" style="display: none;">
+                            <i class="fas fa-home text-5xl text-gray-300 mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">No PGs Found</h3>
+                            <p class="text-gray-500">Try adjusting your search criteria</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-building text-2xl text-blue-400 mr-2"></i>
+                        <span class="text-2xl font-bold">PGwala</span>
+                    </div>
+                    <p class="text-gray-400">
+                        India's most trusted PG accommodation platform
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Features</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Smart Search</li>
+                        <li>Verified Profiles</li>
+                        <li>24/7 Support</li>
+                        <li>Zero Brokerage</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Phases</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Phase 1: Basic Setup</li>
+                        <li>Phase 2: Enhanced Search</li>
+                        <li>Phase 3: Profiles</li>
+                        <li>Phase 4: Trust & Safety</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 PGwala. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="integrated-app.js"></script>
+</body>
+</html>

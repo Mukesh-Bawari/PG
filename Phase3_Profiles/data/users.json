@@ -1,0 +1,38 @@
+[
+  {
+    "id": "1770532841839",
+    "email": "testuser@example.com",
+    "password": "password123",
+    "firstName": "Test",
+    "lastName": "User",
+    "phone": "1234567890",
+    "userType": "tenant",
+    "createdAt": "2026-02-08T06:40:41.839Z",
+    "updatedAt": "2026-02-08T06:40:41.839Z",
+    "isActive": true
+  },
+  {
+    "id": "1770533269828",
+    "email": "testuser2@example.com",
+    "password": "password123",
+    "firstName": "Test",
+    "lastName": "User2",
+    "phone": "1234567891",
+    "userType": "tenant",
+    "createdAt": "2026-02-08T06:47:49.828Z",
+    "updatedAt": "2026-02-08T06:47:49.828Z",
+    "isActive": true
+  },
+  {
+    "id": "1770536378696",
+    "email": "Msh804527@gmail.com",
+    "password": "Svnpl2000@",
+    "firstName": "Mukesh",
+    "lastName": "Bawari",
+    "phone": "8882654726",
+    "userType": "tenant",
+    "createdAt": "2026-02-08T07:39:38.696Z",
+    "updatedAt": "2026-02-08T07:39:38.696Z",
+    "isActive": true
+  }
+]
